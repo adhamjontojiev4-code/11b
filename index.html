@@ -1,0 +1,1033 @@
+```html
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>⚠️ TIZIM | 2009-SINFDOSHLAR</title>
+    <style>
+        /* =========================================================
+           1. GLOBAL RESET & BASE STYLES
+           ========================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #050805;
+            color: #f8fafc;
+        }
+
+        .mono {
+            font-family: "Courier New", Courier, "Lucida Console", monospace;
+        }
+
+        /* =========================================================
+           2. INTRO SCREEN (HACKER TERMINAL)
+           ========================================================= */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-color: #050805;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        #intro-screen.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #skip-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 120;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #e2e8f0;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #skip-btn:active {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .terminal-wrap {
+            width: 100%;
+            max-width: 560px;
+            background: #070d07;
+            border: 1px solid #00ff66;
+            border-radius: 16px;
+            padding: 20px 18px;
+            box-shadow: 0 0 32px rgba(0, 255, 102, 0.22);
+        }
+
+        .terminal-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0, 255, 102, 0.28);
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: #00ff66;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .t-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        #terminal-output {
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .term-line {
+            font-size: 18px;
+            line-height: 1.45;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            word-break: break-word;
+            animation: lineAppear 0.2s ease forwards;
+        }
+
+        @media (min-width: 640px) {
+            .term-line {
+                font-size: 20px;
+            }
+        }
+
+        @keyframes lineAppear {
+            from { opacity: 0; transform: translateX(-6px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .term-green {
+            color: #00ff66;
+            text-shadow: 0 0 8px rgba(0, 255, 102, 0.45);
+        }
+
+        .term-red {
+            color: #ff3b3b;
+            text-shadow: 0 0 10px rgba(255, 59, 59, 0.55);
+        }
+
+        .term-blink {
+            font-weight: 900;
+            animation: blinkAlert 0.4s infinite alternate;
+        }
+
+        @keyframes blinkAlert {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0.25; transform: scale(1.01); }
+        }
+
+        .progress-area {
+            margin-top: 20px;
+        }
+
+        .progress-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 700;
+            color: #00ff66;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-track {
+            width: 100%;
+            height: 14px;
+            background: #111b11;
+            border: 1px solid rgba(0, 255, 102, 0.5);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        #progress-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00c853 0%, #00ff66 65%, #ff3b3b 100%);
+            box-shadow: 0 0 14px rgba(0, 255, 102, 0.65);
+            transition: width 0.09s linear;
+        }
+
+        /* Screen Shake & Red Flash at 100% */
+        @keyframes shakeScreen {
+            0%, 100% { transform: translate(0, 0); }
+            15% { transform: translate(-7px, 5px); }
+            30% { transform: translate(7px, -5px); }
+            45% { transform: translate(-6px, -6px); }
+            60% { transform: translate(6px, 6px); }
+            75% { transform: translate(-5px, 3px); }
+            90% { transform: translate(5px, -3px); }
+        }
+
+        .shake-active {
+            animation: shakeScreen 0.1s infinite;
+        }
+
+        #red-flash {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 59, 59, 0.72);
+            z-index: 150;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        #red-flash.flash-on {
+            opacity: 1;
+        }
+
+        /* =========================================================
+           3. CELEBRATION SCREEN
+           ========================================================= */
+        #celebration-screen {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            display: none;
+            background: radial-gradient(circle at 20% 10%, #1e1b4b 0%, #0f172a 52%, #020617 100%);
+            padding: 28px 16px 60px;
+        }
+
+        #celebration-screen.is-visible {
+            display: block;
+            animation: fadeReveal 0.55s ease forwards;
+        }
+
+        @keyframes fadeReveal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .celebration-content {
+            position: relative;
+            z-index: 10;
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .hero-box {
+            text-align: center;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            border-radius: 26px;
+            padding: 28px 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            margin-bottom: 28px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.6rem, 11vw, 4.4rem);
+            font-weight: 900;
+            line-height: 1.05;
+            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #fb7185 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .hero-sub {
+            font-size: clamp(1rem, 4.2vw, 1.3rem);
+            font-weight: 700;
+            color: #f8fafc;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .signature-badge {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(251, 191, 36, 0.25));
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fef08a;
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-festive {
+            border: none;
+            cursor: pointer;
+            padding: 14px 22px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #020617;
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+            transition: transform 0.15s ease;
+        }
+
+        .btn-festive:active {
+            transform: scale(0.95);
+        }
+
+        /* Dossier Section */
+        .section-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding: 0 4px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .section-top h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .section-pill {
+            font-size: 12px;
+            font-weight: 700;
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .dossier-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .dossier-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+            }
+        }
+
+        @media (min-width: 900px) {
+            .dossier-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .dossier-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 18px;
+            padding: 15px 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .dossier-card:hover, .dossier-card:active {
+            transform: translateY(-3px);
+            border-color: rgba(251, 191, 36, 0.75);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .file-stamp {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            color: #fca5a5;
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            letter-spacing: 0.05em;
+        }
+
+        .card-emoji {
+            display: block;
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .card-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .card-open {
+            font-size: 11px;
+            font-weight: 700;
+            color: #4ade80;
+            margin-top: 8px;
+        }
+
+        .page-footer {
+            margin-top: 38px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: center;
+        }
+
+        .page-footer p {
+            color: #fef08a;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .page-footer small {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* =========================================================
+           4. MODAL POPUP
+           ========================================================= */
+        #dossier-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        #dossier-modal.is-open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(160deg, #0f172a 0%, #091318 100%);
+            border: 1px solid rgba(251, 191, 36, 0.65);
+            border-radius: 24px;
+            padding: 24px 20px;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            animation: modalIn 0.24s ease forwards;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.88) translateY(16px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        #modal-close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .modal-status {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            color: #86efac;
+            background: rgba(34, 197, 94, 0.16);
+            border: 1px solid #22c55e;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .modal-emoji {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 10px;
+            border-radius: 18px;
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+        }
+
+        #modal-name {
+            font-size: 26px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 14px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 12px 14px;
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+        .info-card-title {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #fbbf24;
+            margin-bottom: 4px;
+            letter-spacing: 0.04em;
+        }
+
+        .info-card-body {
+            font-size: 14px;
+            line-height: 1.45;
+            color: #f1f5f9;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Red Flash Overlay -->
+    <div id="red-flash"></div>
+
+    <!-- =========================================================
+         INTRO SCREEN (#intro-screen)
+         ========================================================= -->
+    <section id="intro-screen">
+        <button id="skip-btn" type="button">O'tkazib yuborish ▸</button>
+
+        <div class="terminal-wrap mono">
+            <div class="terminal-top">
+                <div class="terminal-dots">
+                    <span class="t-dot" style="background:#ff3b3b;"></span>
+                    <span class="t-dot" style="background:#fbbf24;"></span>
+                    <span class="t-dot" style="background:#00ff66;"></span>
+                </div>
+                <span>root@kokdala-11b:~#</span>
+            </div>
+
+            <div id="terminal-output"></div>
+
+            <div class="progress-area">
+                <div class="progress-label-row">
+                    <span>JARAYON:</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                    <div id="progress-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         CELEBRATION SCREEN (#celebration-screen)
+         ========================================================= -->
+    <main id="celebration-screen">
+        <canvas id="fx-canvas"></canvas>
+
+        <div class="celebration-content">
+            <header class="hero-box">
+                <h1 class="hero-title">HAZIL! 😂</h1>
+                <p class="hero-sub">19-dekabr Yangi yilingiz bilan, 2009-SINFDOSHLAR | Ko'kdala 11-B!</p>
+                <div class="signature-badge">Adhamjondan kichkina xazil 😅</div>
+                <div class="hero-actions">
+                    <button id="boost-fw-btn" class="btn-festive" type="button">Mushakbozlikni kuchaytirish 🎆</button>
+                </div>
+            </header>
+
+            <section>
+                <div class="section-top">
+                    <h2>📂 Maxfiy Dosyelar</h2>
+                    <span class="section-pill mono">18 TA MAXFIY FAYL</span>
+                </div>
+                <div id="dossier-grid" class="dossier-grid"></div>
+            </section>
+
+            <footer class="page-footer">
+                <p>Adhamjondan kichkina xazil 😅</p>
+                <small>2009-SINFDOSHLAR | Ko'kdala 11-B • Yangi yil 2027</small>
+            </footer>
+        </div>
+    </main>
+
+    <!-- =========================================================
+         DOSSIER MODAL
+         ========================================================= -->
+    <div id="dossier-modal">
+        <div class="modal-box">
+            <button id="modal-close-btn" type="button" aria-label="Yopish">✕</button>
+            <div class="modal-status mono">🔓 MAXFIY FAYL OCHILDI</div>
+            <div id="modal-emoji" class="modal-emoji">📁</div>
+            <h3 id="modal-name">Ism</h3>
+
+            <div class="info-card">
+                <div class="info-card-title">Unvon / Ayblov:</div>
+                <div id="modal-role" class="info-card-body"></div>
+            </div>
+
+            <div class="info-card" style="border-color: rgba(74, 222, 128, 0.35);">
+                <div class="info-card-title" style="color: #4ade80;">Yangi yil tilagi:</div>
+                <div id="modal-wish" class="info-card-body"></div>
+            </div>
+
+            <button id="modal-fw-btn" class="btn-festive" style="width:100%;" type="button">Yana mushakbozlik! 🎆</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // =====================================================
+            // 1. DATA: 18 CLASSMATE DOSSIERS
+            // =====================================================
+            const classmates = [
+                {
+                    name: "Adhamjon",
+                    emoji: "🤖",
+                    role: "Bosh Dasturchi va Xazilkash",
+                    wish: "Yangi 2027-yil barcha loyihalaringga ulkan muvaffaqiyat, YouTube kanallaringga millionlab obunachi va omad olib kelsin!"
+                },
+                {
+                    name: "Alee",
+                    emoji: "⚡",
+                    role: "Tungi Internet & Online Ustasi",
+                    wish: "2027-yilda doim eng zo'r kayfiyatda bo'l, orzularing xuddi Wi-Fi tezligidek tez amalga oshsin!"
+                },
+                {
+                    name: "Дилнурам",
+                    emoji: "🍂",
+                    role: "Bayram va Taklifnoma Tashkilotchisi",
+                    wish: "Yangi yil senga eng yorqin xotiralar, omad, baxt va cheksiz quvonch olib kelsin!"
+                },
+                {
+                    name: "Zilola",
+                    emoji: "💖",
+                    role: "Sinfning Yorqin Yulduzi",
+                    wish: "Qishki qor kabi beg'ubor orzularing ushalsin! Yangi yilda hamisha tabassum qilib yurgin!"
+                },
+                {
+                    name: "Lapasov",
+                    emoji: "👑",
+                    role: "Guruh Egasi",
+                    wish: "2009-SINFDOSHLAR guruhining boshlig'i! Yangi yilda ishlaring, mashinang va hayoting faqat «top» darajada bo'lsin!"
+                },
+                {
+                    name: "Yashnarbek",
+                    emoji: "⚽",
+                    role: "Tungi Stadion Qahramoni",
+                    wish: "Maydonda ham, hayotda ham 2027-yilda faqat g'alabalar qozon! Doim sog'-salomat va quvnoq bo'l!"
+                },
+                {
+                    name: "Mukhammadjon",
+                    emoji: "🤣",
+                    role: "Hamma narsaga 'Vay blaa 🤣🤣' deb kulish",
+                    wish: "Sening kulgilaring guruhga jon kiritadi! Yangi yilda quvonch va omad senga hamroh bo'lsin!"
+                },
+                {
+                    name: "Bexruz",
+                    emoji: "🔥",
+                    role: "Xotirjam Strateg",
+                    wish: "2027-yil barcha rejalaringga omad, cho'ntakka baraka va do'stlar davrasida ko'p quvonch olib kelsin!"
+                },
+                {
+                    name: "Сухроб",
+                    emoji: "🏆",
+                    role: "G'alabalar Shinavandasi",
+                    wish: "Yangi yilda hamisha g'oliblar safida bo'l! Sog'liq, kuch-g'ayrat va ulkan yutuqlar tilaymiz!"
+                },
+                {
+                    name: "Шахзод",
+                    emoji: "😎",
+                    role: "Sinfning Selfi va Kayfiyat Ustasi",
+                    wish: "2027-yilda har bir kuning bayramdek o'tsin! Barcha orzularing ro'yobga chiqsin!"
+                },
+                {
+                    name: "Ramziddin",
+                    emoji: "📸",
+                    role: "Xotiralar Saqlovchisi",
+                    wish: "Chiroyli suratlar kabi 2027-yil ham hayotingda eng yorqin sahifalarni ochsin!"
+                },
+                {
+                    name: "Asilbek",
+                    emoji: "📄",
+                    role: "Jiddiy & Maqsadli Do'st",
+                    wish: "O'qishlaring va barcha niyatlaring 2027-yilda 100% amalga oshsin! Omad doim yor bo'lsin!"
+                },
+                {
+                    name: "Turayevvv",
+                    emoji: "🌅",
+                    role: "Chiroyli Kadrlar Ustasi",
+                    wish: "Quyosh botishi kabi chiroyli, sokin va barakali yil tilaymiz! Yangi 2027-yil muborak!"
+                },
+                {
+                    name: "Muhammadiyev",
+                    emoji: "🎯",
+                    role: "Sirli & Kutilmagan Sinfdosh",
+                    wish: "Guruhga tez-tez kirib tur! 2027-yilda senga eng zo'r yangiliklar va katta omadlar tilaymiz!"
+                },
+                {
+                    name: "Mirzoxid",
+                    emoji: "🌲",
+                    role: "Yangi Yil Kayfiyati Ustasi",
+                    wish: "Archa kabi yashil umr, bayramona kayfiyat va 2027-yilda cheksiz muvaffaqiyatlar tilaymiz!"
+                },
+                {
+                    name: "Кумуш",
+                    emoji: "❄️",
+                    role: "Qishki Ertak Malikasi",
+                    wish: "Qor parchalari kabi hayoting beg'ubor, porloq va quvonchli bo'lsin! Yangi yiling muborak!"
+                },
+                {
+                    name: "Asliddin",
+                    emoji: "🚗",
+                    role: "Tungi Sayohat & Avto Ustasi",
+                    wish: "Yo'ling doim ravon, manziling yorug' bo'lsin! 2027-yilda eng orzu qilgan yutuqlarga erishgin!"
+                },
+                {
+                    name: "Zarenam",
+                    emoji: "🧸",
+                    role: "Guruhning Kutilayotgan Mehmoni",
+                    wish: "Uzoq vaqt kirmagan bo'lsang ham, biz seni unutganimiz yo'q! 2027-yil senga katta baxt olib kelsin!"
+                }
+            ];
+
+            // =====================================================
+            // 2. ELEMENTS
+            // =====================================================
+            const introScreen = document.getElementById("intro-screen");
+            const skipBtn = document.getElementById("skip-btn");
+            const termOutput = document.getElementById("terminal-output");
+            const progressFill = document.getElementById("progress-bar-fill");
+            const progressText = document.getElementById("progress-text");
+            const redFlash = document.getElementById("red-flash");
+            const celebrationScreen = document.getElementById("celebration-screen");
+            const boostFwBtn = document.getElementById("boost-fw-btn");
+            const dossierGrid = document.getElementById("dossier-grid");
+            const modal = document.getElementById("dossier-modal");
+            const modalCloseBtn = document.getElementById("modal-close-btn");
+            const modalEmoji = document.getElementById("modal-emoji");
+            const modalName = document.getElementById("modal-name");
+            const modalRole = document.getElementById("modal-role");
+            const modalWish = document.getElementById("modal-wish");
+            const modalFwBtn = document.getElementById("modal-fw-btn");
+            const fxCanvas = document.getElementById("fx-canvas");
+            const ctx = fxCanvas.getContext("2d");
+
+            // =====================================================
+            // 3. INTRO SEQUENCE (7 LINES, 1.2s EACH, ~8.5s PROGRESS)
+            // =====================================================
+            const lines = [
+                { text: "> TIZIMGA ULANILMOQDA...", cls: "term-green" },
+                { text: "> GURUH TOPILDI: 2009-SINFDOSHLAR (26 a'zo)", cls: "term-green" },
+                { text: "> MA'LUMOTLAR BAZASI OCHILMOQDA...", cls: "term-green" },
+                { text: "> DIQQAT! Shaxsiy yozishmalar o'qilmoqda...", cls: "term-red" },
+                { text: "> Telefoningiz skanerlanmoqda...", cls: "term-red" },
+                { text: "> Maxfiy fayllar yuklanmoqda: 100%", cls: "term-red" },
+                { text: "> TIZIM BUZILDI! XAVF!", cls: "term-red term-blink" }
+            ];
+
+            let revealed = false;
+            const introTimers = [];
+            let progressInterval = null;
+
+            function clearAllIntroTimers() {
+                introTimers.forEach(function (t) { clearTimeout(t); });
+                introTimers.length = 0;
+                if (progressInterval) {
+                    clearInterval(progressInterval);
+                    progressInterval = null;
+                }
+            }
+
+            function appendLine(item) {
+                const div = document.createElement("div");
+                div.className = "term-line " + item.cls;
+                div.textContent = item.text;
+                termOutput.appendChild(div);
+            }
+
+            function showCelebration() {
+                if (revealed) return;
+                revealed = true;
+                clearAllIntroTimers();
+
+                introScreen.classList.remove("shake-active");
+                introScreen.classList.add("is-hidden");
+                celebrationScreen.classList.add("is-visible");
+
+                resizeCanvas();
+                initSnow();
+                if (!fxRunning) {
+                    fxRunning = true;
+                    animateFX();
+                }
+                launchFireworks(6);
+            }
+
+            function finishWithEffect() {
+                if (revealed) return;
+                clearAllIntroTimers();
+                progressFill.style.width = "100%";
+                progressText.textContent = "100%";
+
+                // Brief 0.5s screen shake & red flash
+                introScreen.classList.add("shake-active");
+                redFlash.classList.add("flash-on");
+                if (navigator.vibrate) {
+                    navigator.vibrate([80, 40, 120]);
+                }
+
+                setTimeout(function () {
+                    redFlash.classList.remove("flash-on");
+                }, 220);
+
+                setTimeout(function () {
+                    showCelebration();
+                }, 500);
+            }
+
+            // Show lines sequentially every 1.2s
+            lines.forEach(function (lineItem, index) {
+                const t = setTimeout(function () {
+                    if (!revealed) {
+                        appendLine(lineItem);
+                    }
+                }, index * 1200);
+                introTimers.push(t);
+            });
+
+            // Smooth progress bar over ~8.5 seconds (85ms * 100 = 8500ms)
+            let pct = 0;
+            progressInterval = setInterval(function () {
+                if (revealed) {
+                    clearInterval(progressInterval);
+                    return;
+                }
+                pct += 1;
+                if (pct > 100) pct = 100;
+                progressFill.style.width = pct + "%";
+                progressText.textContent = pct + "%";
+
+                if (pct >= 100) {
+                    finishWithEffect();
+                }
+            }, 85);
+
+            skipBtn.addEventListener("click", function () {
+                showCelebration();
+            });
+
+            // =====================================================
+            // 4. DOSSIER CARDS & MODAL
+            // =====================================================
+            classmates.forEach(function (person, idx) {
+                const card = document.createElement("button");
+                card.type = "button";
+                card.className = "dossier-card";
+                card.innerHTML =
+                    '<span class="file-stamp mono">MAXFIY FAYL #' + String(idx + 1).padStart(2, "0") + "</span>" +
+                    '<span class="card-emoji">' + person.emoji + "</span>" +
+                    '<div class="card-name">' + person.name + "</div>" +
+                    '<div class="card-open mono">▸ OCHISH</div>';
+
+                card.addEventListener("click", function () {
+                    modalEmoji.textContent = person.emoji;
+                    modalName.textContent = person.name;
+                    modalRole.textContent = person.role;
+                    modalWish.textContent = person.wish;
+                    modal.classList.add("is-open");
+                    launchFireworks(2);
+                });
+
+                dossierGrid.appendChild(card);
+            });
+
+            modalCloseBtn.addEventListener("click", function () {
+                modal.classList.remove("is-open");
+            });
+
+            modal.addEventListener("click", function (e) {
+                if (e.target === modal) {
+                    modal.classList.remove("is-open");
+                }
+            });
+
+            modalFwBtn.addEventListener("click", function () {
+                launchFireworks(4);
+            });
+
+            boostFwBtn.addEventListener("click", function () {
+                launchFireworks(6);
+            });
+
+            // =====================================================
+            // 5. FULL-SCREEN SNOW & FIREWORKS CANVAS
+            // =====================================================
+            let snowflakes = [];
+            let particles = [];
+            let fxRunning = false;
+            const colors = ["#fbbf24", "#fde047", "#f43f5e", "#38bdf8", "#a855f7", "#34d399", "#ffffff"];
+
+            function resizeCanvas() {
+                fxCanvas.width = window.innerWidth;
+                fxCanvas.height = window.innerHeight;
+            }
+
+            function initSnow() {
+                snowflakes = [];
+                const count = Math.min(80, Math.floor(window.innerWidth / 9));
+                for (let i = 0; i < count; i++) {
+                    snowflakes.push({
+                        x: Math.random() * fxCanvas.width,
+                        y: Math.random() * fxCanvas.height,
+                        r: Math.random() * 2.5 + 1,
+                        vy: Math.random() * 1.1 + 0.4,
+                        vx: Math.random() * 0.6 - 0.3,
+                        a: Math.random() * 0.55 + 0.3
+                    });
+                }
+            }
+
+            function spawnBurst(x, y) {
+                const count = 42;
+                const mainColor = colors[Math.floor(Math.random() * colors.length)];
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.2 - 0.1);
+                    const speed = Math.random() * 4.8 + 1.8;
+                    particles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: Math.random() * 2.8 + 1.4,
+                        color: Math.random() > 0.3 ? mainColor : colors[Math.floor(Math.random() * colors.length)],
+                        alpha: 1,
+                        decay: Math.random() * 0.018 + 0.012
+                    });
+                }
+            }
+
+            function launchFireworks(burstCount) {
+                for (let i = 0; i < burstCount; i++) {
+                    setTimeout(function () {
+                        const x = Math.random() * (fxCanvas.width * 0.78) + fxCanvas.width * 0.11;
+                        const y = Math.random() * (fxCanvas.height * 0.4) + fxCanvas.height * 0.1;
+                        spawnBurst(x, y);
+                    }, i * 240);
+                }
+            }
+
+            // Periodic ambient fireworks
+            setInterval(function () {
+                if (revealed) {
+                    const x = Math.random() * (fxCanvas.width * 0.78) + fxCanvas.width * 0.11;
+                    const y = Math.random() * (fxCanvas.height * 0.38) + fxCanvas.height * 0.1;
+                    spawnBurst(x, y);
+                }
+            }, 2200);
+
+            function animateFX() {
+                ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+                // Snow
+                for (let i = 0; i < snowflakes.length; i++) {
+                    const f = snowflakes[i];
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(255,255,255," + f.a + ")";
+                    ctx.fill();
+                    f.y += f.vy;
+                    f.x += f.vx;
+                    if (f.y > fxCanvas.height + 5) {
+                        f.y = -5;
+                        f.x = Math.random() * fxCanvas.width;
+                    }
+                }
+
+                // Fireworks
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.06;
+                    p.vx *= 0.985;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                    }
+                }
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(animateFX);
+            }
+
+            window.addEventListener("resize", function () {
+                resizeCanvas();
+                if (revealed) {
+                    initSnow();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+```
